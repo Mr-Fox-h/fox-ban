@@ -1,4 +1,5 @@
 use eframe::egui;
+use egui_markdown::MarkdownLabel;
 
 pub struct NoteWindow {
     open: bool,
@@ -17,32 +18,13 @@ impl NoteWindow {
         self.open = true;
     }
 
-    fn markdown_convertor(&mut self, ui: &mut egui::Ui) {
-        for line in self.text.lines() {
-            if line.to_lowercase().contains("#") {
-                let parts = line.split("# ");
-                let mut whole_line: String = String::new();
-
-                for part in parts {
-                    whole_line += part;
-                }
-
-                ui.heading(whole_line);
-            } else if line.to_lowercase().contains("---") {
-                ui.separator();
-            } else {
-                ui.label(line);
-            }
-        }
-    }
-
     pub fn show(&mut self, ui: &mut egui::Ui) {
         let mut open = self.open;
         egui::Window::new("Note")
             .open(&mut open)
             .show(ui, |ui| {
                 ui.set_min_width(400.0);
-                ui.set_min_height(500.0);
+                ui.set_min_height(400.0);
 
                 egui::MenuBar::new().ui(ui, |ui| {
                     ui.menu_button("Note", |ui| {
@@ -72,13 +54,13 @@ impl NoteWindow {
                         }
                     });
 
-                    if ui.button(if !self.markdown {"Markdown"} else {"Editor"}).clicked() {
+                    if ui.button(if !self.markdown {"Convert to Markdown"} else {"Convert to Editor"}).clicked() {
                         self.markdown = !self.markdown
                     }
                 });
 
                 if self.markdown {
-                    self.markdown_convertor(ui);
+                    MarkdownLabel::new(ui.make_persistent_id("markdown"), &self.text).show(ui);
                 } else {
                     ui.add_sized(ui.available_size(), egui::TextEdit::multiline(&mut self.text));
                 }
