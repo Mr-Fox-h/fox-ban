@@ -14,6 +14,7 @@ impl AboutWindow {
         egui::Window::new("About")
             .open(&mut self.open)
             .resizable(false)
+            .anchor(egui::Align2::CENTER_CENTER, egui::Vec2::ZERO)
             .show(ui, |ui| {
                 ui.should_close();
                 ui.set_min_width(380.0);
