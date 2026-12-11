@@ -19,9 +19,8 @@ impl NoteWindow {
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui) {
-        let mut open = self.open;
         egui::Window::new("Note")
-            .open(&mut open)
+            .open(&mut self.open)
             .show(ui, |ui| {
                 ui.set_min_width(400.0);
                 ui.set_min_height(400.0);
@@ -65,6 +64,5 @@ impl NoteWindow {
                     ui.add_sized(ui.available_size(), egui::TextEdit::multiline(&mut self.text));
                 }
             });
-        self.open = open;
     }
 }

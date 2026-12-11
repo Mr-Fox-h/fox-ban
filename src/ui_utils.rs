@@ -1,11 +1,13 @@
 use eframe::egui;
 use crate::windows::about::AboutWindow;
 use crate::windows::note::NoteWindow;
+use crate::windows::kanban::KanbanWindow;
 
 #[derive(Default)]
 pub struct FoxBan {
     about: AboutWindow,
     note: NoteWindow,
+    kanban: KanbanWindow
 }
 
 impl eframe::App for FoxBan {
@@ -31,7 +33,9 @@ impl eframe::App for FoxBan {
                     if ui.button("Note").clicked() {
                         self.note.open();
                     }
-                    if ui.button("Kanban").clicked() {}
+                    if ui.button("Kanban").clicked() {
+                        self.kanban.open();
+                    }
                 });
 
                 ui.menu_button("Help", |ui| {
@@ -44,6 +48,7 @@ impl eframe::App for FoxBan {
 
             self.about.show(ui);
             self.note.show(ui);
+            self.kanban.show(ui);
 
             ui.vertical_centered(|ui| {
                 ui.heading("FoxBan");
