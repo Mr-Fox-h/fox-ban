@@ -45,7 +45,13 @@ impl eframe::App for FoxBan {
                     }
                 });
 
-                egui::widgets::global_theme_preference_buttons(ui);
+                ui.add_space(ui.available_width() - 95.0);
+
+                egui::Frame::group(ui.style())
+                    .corner_radius(egui::CornerRadius::same(16))
+                    .show(ui, |ui| {
+                        egui::widgets::global_theme_preference_buttons(ui);
+                    });
             });
 
             self.about.show(ui);
