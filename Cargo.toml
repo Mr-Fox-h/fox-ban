@@ -5,6 +5,7 @@ edition = "2024"
 
 [dependencies]
 eframe = "0.38.0"
-egui_extras = { version = "0.38.0", features = ["image"] }
+egui_extras = { version = "0.38.0", features = ["svg", "svg_text"] }
 egui_markdown = "0.2.1"
 rand = "0.10.5"
+resvg = "0.51.0"

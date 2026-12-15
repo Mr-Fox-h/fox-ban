@@ -62,6 +62,14 @@ impl eframe::App for FoxBan {
                 ui.heading("FoxBan");
                 ui.label("Powered by Egui");
             });
+
+            ui.with_layout(egui::Layout::bottom_up(egui::Align::Max), |ui| {
+                ui.add(
+                    egui::Image::new(egui::include_image!("../assets/bg.svg"))
+                        .fit_to_exact_size(egui::vec2(1920.0, 1080.0))
+                        .maintain_aspect_ratio(true),
+                );
+            });
         });
     }
 }
