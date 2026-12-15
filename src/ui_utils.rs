@@ -60,7 +60,7 @@ impl eframe::App for FoxBan {
                 ui.add_space(((ui.available_height() - content_h) * 0.5).max(0.0));
 
                 ui.heading("FoxBan");
-                ui.label("Your offline kanban editor");
+                ui.label("Powered by Egui");
             });
         });
     }
