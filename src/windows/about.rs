@@ -22,6 +22,9 @@ impl AboutWindow {
 
                 ui.vertical_centered(|ui| {
                     ui.label(egui::RichText::new("🦊").size(48.0));
+                    // ui.add(
+                    //     egui::Image::new(egui::include_image!("../../assets/imgs/Meisam3dfox.png")).max_width(48.0)
+                    // );
                     ui.add_space(2.0);
                     ui.heading(egui::RichText::new("FoxBan").size(22.0).strong());
                     ui.label(

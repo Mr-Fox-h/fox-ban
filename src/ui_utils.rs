@@ -44,6 +44,8 @@ impl eframe::App for FoxBan {
                         self.about.open();
                     }
                 });
+
+                egui::widgets::global_theme_preference_buttons(ui);
             });
 
             self.about.show(ui);
@@ -51,6 +53,12 @@ impl eframe::App for FoxBan {
             self.kanban.show(ui);
 
             ui.vertical_centered(|ui| {
+                let content_h = ui.text_style_height(&egui::TextStyle::Heading)
+                    + ui.spacing().item_spacing.y
+                    + ui.text_style_height(&egui::TextStyle::Body);
+
+                ui.add_space(((ui.available_height() - content_h) * 0.5).max(0.0));
+
                 ui.heading("FoxBan");
                 ui.label("Your offline kanban editor");
             });

@@ -53,7 +53,7 @@ impl NoteWindow {
                         }
                     });
 
-                    if ui.button(if !self.markdown {"Convert to Markdown"} else {"Convert to Editor"}).clicked() {
+                    if ui.button(if !self.markdown {"Convert to Markdown"} else {"Switch to Editor"}).clicked() {
                         self.markdown = !self.markdown
                     }
                 });
