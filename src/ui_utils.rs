@@ -1,13 +1,15 @@
-use eframe::egui;
 use crate::windows::about::AboutWindow;
-use crate::windows::note::NoteWindow;
 use crate::windows::kanban::KanbanWindow;
+use crate::windows::note::NoteWindow;
+use crate::windows::project::ProjectWindow;
+use eframe::egui;
 
 #[derive(Default)]
 pub struct FoxBan {
     about: AboutWindow,
     note: NoteWindow,
-    kanban: KanbanWindow
+    kanban: KanbanWindow,
+    project: ProjectWindow,
 }
 
 impl eframe::App for FoxBan {
@@ -15,7 +17,9 @@ impl eframe::App for FoxBan {
         egui::CentralPanel::default().show(ui, |ui| {
             egui::MenuBar::new().ui(ui, |ui| {
                 ui.menu_button("File", |ui| {
-                    if ui.button("New project").clicked() {}
+                    if ui.button("New project").clicked() {
+                        self.project.open();
+                    }
 
                     ui.separator();
 
@@ -57,6 +61,7 @@ impl eframe::App for FoxBan {
             self.about.show(ui);
             self.note.show(ui);
             self.kanban.show(ui);
+            self.project.show(ui);
 
             ui.vertical_centered(|ui| {
                 let content_h = ui.text_style_height(&egui::TextStyle::Heading)

@@ -1,3 +1,4 @@
 pub mod about;
-pub mod note;
 pub mod kanban;
+pub mod note;
+pub mod project;

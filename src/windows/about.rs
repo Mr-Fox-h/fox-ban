@@ -22,13 +22,12 @@ impl AboutWindow {
 
                 ui.vertical_centered(|ui| {
                     ui.add(
-                        egui::Image::new(egui::include_image!("../../assets/foxban.svg")).max_width(130.0)
+                        egui::Image::new(egui::include_image!("../../assets/foxban.svg"))
+                            .max_width(130.0),
                     );
                     ui.add_space(2.0);
                     ui.heading(egui::RichText::new("FoxBan").size(22.0).strong());
-                    ui.label(
-                        egui::RichText::new("Version 0.0.1 (build 0.0.0)".to_string()).weak(),
-                    );
+                    ui.label(egui::RichText::new("Version 0.0.1 (build 0.0.0)".to_string()).weak());
                     ui.add_space(6.0);
                     ui.label(
                         "A simple, fast kanban board and to-do list\n\

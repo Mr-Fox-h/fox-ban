@@ -5,7 +5,7 @@ use egui_markdown::MarkdownLabel;
 pub struct KanbanWindow {
     open: bool,
     columns: Vec<KanbanColumn>,
-    tasks: Vec<KanbanTask>
+    tasks: Vec<KanbanTask>,
 }
 
 #[derive(Default)]
@@ -30,9 +30,8 @@ impl KanbanWindow {
     fn column(&mut self, ui: &mut egui::Ui, idx: usize) -> bool {
         let id = self.columns[idx].id;
 
-        let mut is_edit = ui.data_mut(|d| {
-            d.get_temp::<bool>(egui::Id::unique(id)).unwrap_or(false)
-        });
+        let mut is_edit =
+            ui.data_mut(|d| d.get_temp::<bool>(egui::Id::unique(id)).unwrap_or(false));
         let mut remove = false;
 
         ui.vertical(|ui| {
@@ -45,9 +44,7 @@ impl KanbanWindow {
                             egui::TextEdit::singleline(&mut self.columns[idx].title)
                                 .desired_width(ui.available_width() - 60.0),
                         );
-                        if response.lost_focus()
-                            && ui.input(|i| i.key_pressed(egui::Key::Enter))
-                        {
+                        if response.lost_focus() && ui.input(|i| i.key_pressed(egui::Key::Enter)) {
                             is_edit = false;
                             ui.data_mut(|d| d.insert_temp(egui::Id::unique(id), is_edit));
                         }
@@ -63,7 +60,12 @@ impl KanbanWindow {
                             ui.data_mut(|d| d.insert_temp(egui::Id::unique(id), is_edit));
                         }
                         if ui.button("Add task").clicked() {
-                            self.tasks.push(KanbanTask { task_id: id, title: "# Title".to_string(), description: "Description...".to_string(), markdown: true});
+                            self.tasks.push(KanbanTask {
+                                task_id: id,
+                                title: "# Title".to_string(),
+                                description: "Description...".to_string(),
+                                markdown: true,
+                            });
                         }
                         if ui.button("Remove column").clicked() {
                             remove = true;
@@ -110,7 +112,8 @@ impl KanbanWindow {
                     }
 
                     ui.menu_button("...", |ui| {
-                        if ui.button(if !task.markdown {
+                        if ui
+                            .button(if !task.markdown {
                                 "Convert to markdown"
                             } else {
                                 "Convert to editor"
@@ -129,7 +132,8 @@ impl KanbanWindow {
                 ui.add_space(3.0);
 
                 if task.markdown {
-                    MarkdownLabel::new(ui.make_persistent_id("markdown"), &task.description).show(ui);
+                    MarkdownLabel::new(ui.make_persistent_id("markdown"), &task.description)
+                        .show(ui);
                 } else {
                     ui.text_edit_multiline(&mut task.description);
                 }
@@ -142,51 +146,44 @@ impl KanbanWindow {
     pub fn show(&mut self, ui: &mut egui::Ui) {
         let mut open = self.open;
 
-        egui::Window::new("Kanban")
-            .open(&mut open)
-            .show(ui, |ui| {
-                ui.set_min_width(800.0);
-                ui.set_min_height(500.0);
+        egui::Window::new("Kanban").open(&mut open).show(ui, |ui| {
+            ui.set_min_width(800.0);
+            ui.set_min_height(500.0);
 
-                egui::MenuBar::new().ui(ui, |ui| {
-                    ui.menu_button("Kanban", |ui| {
-                        if ui.button("New column").clicked() {
-                            let n = rand::random_range(0..255);
-                            self.columns.push(KanbanColumn {
-                                id: n.try_into().unwrap(),
-                                title: "Column".to_string()
-                            });
-                        }
-                    });
-
-
-                    ui.menu_button("Edit", |ui| {
-                        if ui.button("Undo").clicked() {
-                            
-                        }
-                        if ui.button("Redo").clicked() {
-                            
-                        }
-                    });
+            egui::MenuBar::new().ui(ui, |ui| {
+                ui.menu_button("Kanban", |ui| {
+                    if ui.button("New column").clicked() {
+                        let n = rand::random_range(0..255);
+                        self.columns.push(KanbanColumn {
+                            id: n.try_into().unwrap(),
+                            title: "Column".to_string(),
+                        });
+                    }
                 });
 
-                // Kanban columns
-                egui::ScrollArea::horizontal().show(ui, |ui| {
-                    ui.horizontal_top(|ui| {
-                        let mut remove_idx: Option<usize> = None;
-
-                        for i in 0..self.columns.len() {
-                            if self.column(ui, i) {
-                                remove_idx = Some(i);
-                            }
-                        }
-
-                        if let Some(i) = remove_idx {
-                            self.columns.remove(i);
-                        }
-                    });
+                ui.menu_button("Edit", |ui| {
+                    if ui.button("Undo").clicked() {}
+                    if ui.button("Redo").clicked() {}
                 });
             });
+
+            // Kanban columns
+            egui::ScrollArea::horizontal().show(ui, |ui| {
+                ui.horizontal_top(|ui| {
+                    let mut remove_idx: Option<usize> = None;
+
+                    for i in 0..self.columns.len() {
+                        if self.column(ui, i) {
+                            remove_idx = Some(i);
+                        }
+                    }
+
+                    if let Some(i) = remove_idx {
+                        self.columns.remove(i);
+                    }
+                });
+            });
+        });
         self.open = open;
     }
 }
