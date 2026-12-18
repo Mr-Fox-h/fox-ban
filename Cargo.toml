@@ -4,6 +4,7 @@ version = "0.1.0"
 edition = "2024"
 
 [dependencies]
+dirs = "7.0.0"
 eframe = "0.38.0"
 egui_extras = { version = "0.38.0", features = ["svg", "svg_text"] }
 egui_markdown = "0.2.1"
