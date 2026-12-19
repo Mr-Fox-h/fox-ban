@@ -1,5 +1,7 @@
+use chrono::Local;
 use eframe::egui;
-use std::fs::DirEntry;
+use serde::Serialize;
+use std::{fs::DirEntry};
 
 const ITEMS: &[&str] = &[
     "Home",
@@ -12,6 +14,8 @@ const ITEMS: &[&str] = &[
     "/",
 ];
 
+const BASE_DIR: &[&str] = &["Notes", "Kanban"];
+
 #[derive(Default)]
 pub struct ProjectWindow {
     open: bool,
@@ -20,6 +24,13 @@ pub struct ProjectWindow {
     selected_path: std::path::PathBuf,
     entries: Vec<DirEntry>,
     history: Vec<std::path::PathBuf>,
+}
+
+#[derive(Serialize)]
+struct Config {
+    project_name: String,
+    created_at: String,
+    version: String
 }
 
 impl ProjectWindow {
@@ -53,6 +64,27 @@ impl ProjectWindow {
 
     fn home() -> std::path::PathBuf {
         dirs::home_dir().unwrap_or_else(|| std::path::PathBuf::from("/"))
+    }
+
+    fn create_project_structure_directory(&mut self) {
+        let full_path: String = self.selected_path.join(&self.project_name).to_string_lossy().into_owned();
+        match std::fs::create_dir(&full_path) {
+            Ok(()) => {
+                let notes = full_path.clone() + "/" + BASE_DIR[0];
+                let kanban = full_path.clone() + "/" + BASE_DIR[1];
+                let config_path = full_path.clone() + "/config.json";
+                let _ = std::fs::create_dir(notes);
+                let _ = std::fs::create_dir(kanban);
+                let config = Config {
+                    project_name: self.project_name.to_string(),
+                    created_at: Local::now().to_string(),
+                    version: "0.1.0".to_string()
+                };
+                let json = serde_json::to_string_pretty(&config).expect("Error: cannot convert into json");
+                std::fs::write(config_path, json).expect("Error: cannot create config file");
+            },
+            Err(e) => {println!("Error: {}", e)}
+        };
     }
 
     pub fn show(&mut self, ui: &mut egui::Ui) {
@@ -201,6 +233,7 @@ impl ProjectWindow {
                     ui.add_space(ui.available_width() - 65.0);
 
                     if ui.button("Confirm").clicked() {
+                        self.create_project_structure_directory();
                         self.open = false;
                     }
                 });
