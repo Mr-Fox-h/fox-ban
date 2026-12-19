@@ -1,11 +1,14 @@
 use eframe::egui;
 
-const ERROR_MESSAGE: &[&str] = &["You cannot open \'note\' window.\nPlease open or create project first.", "You cannot open \'Kanban\' window.\nPlease open or create project first."];
+const ERROR_MESSAGE: &[&str] = &[
+    "You cannot open \'note\' window.\nPlease open or create project first.",
+    "You cannot open \'Kanban\' window.\nPlease open or create project first.",
+];
 
 #[derive(Default)]
 pub struct ErrorWindow {
     open: bool,
-    message: String
+    message: String,
 }
 
 impl ErrorWindow {

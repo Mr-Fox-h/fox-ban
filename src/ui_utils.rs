@@ -1,8 +1,8 @@
 use crate::windows::about::AboutWindow;
-use crate::windows::kanban::KanbanWindow;
-use crate::windows::note::NoteWindow;
-use crate::windows::new_project::NewProjectWindow;
 use crate::windows::error::ErrorWindow;
+use crate::windows::kanban::KanbanWindow;
+use crate::windows::new_project::NewProjectWindow;
+use crate::windows::note::NoteWindow;
 use eframe::egui;
 
 #[derive(Default)]

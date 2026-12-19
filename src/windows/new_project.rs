@@ -1,7 +1,7 @@
 use chrono::Local;
 use eframe::egui;
 use serde::Serialize;
-use std::{fs::DirEntry};
+use std::fs::DirEntry;
 
 const ITEMS: &[&str] = &[
     "Home",
@@ -31,7 +31,7 @@ pub struct NewProjectWindow {
 struct Config {
     project_name: String,
     created_at: String,
-    version: String
+    version: String,
 }
 
 impl NewProjectWindow {
@@ -68,7 +68,11 @@ impl NewProjectWindow {
     }
 
     fn create_project_structure_directory(&mut self) {
-        let full_path: String = self.selected_path.join(&self.project_name).to_string_lossy().into_owned();
+        let full_path: String = self
+            .selected_path
+            .join(&self.project_name)
+            .to_string_lossy()
+            .into_owned();
         match std::fs::create_dir(&full_path) {
             Ok(()) => {
                 let notes = full_path.clone() + "/" + BASE_DIR[0];
@@ -79,14 +83,17 @@ impl NewProjectWindow {
                 let config = Config {
                     project_name: self.project_name.to_string(),
                     created_at: Local::now().to_string(),
-                    version: "0.1.0".to_string()
+                    version: "0.1.0".to_string(),
                 };
-                let json = serde_json::to_string_pretty(&config).expect("Error: cannot convert into json");
+                let json =
+                    serde_json::to_string_pretty(&config).expect("Error: cannot convert into json");
 
                 std::fs::write(config_path, json).expect("Error: cannot create config file");
                 self.ready_to_use = true;
-            },
-            Err(e) => {println!("Error: {}", e)}
+            }
+            Err(e) => {
+                println!("Error: {}", e)
+            }
         };
     }
 
@@ -100,7 +107,7 @@ impl NewProjectWindow {
                         + ui.spacing().item_spacing.x
                         + ui.text_style_height(&egui::TextStyle::Body);
 
-                ui.add_space(5.0);
+                    ui.add_space(5.0);
 
                     ui.horizontal_top(|ui| {
                         ui.horizontal_top(|ui| {
@@ -117,7 +124,6 @@ impl NewProjectWindow {
                             egui::TextEdit::singleline(&mut self.project_name)
                                 .hint_text("Project name"),
                         );
-
                     });
                 });
 
@@ -198,7 +204,6 @@ impl NewProjectWindow {
                                                 entry.file_name().to_string_lossy().into_owned();
 
                                             body.row(30.0, |mut row| {
-
                                                 let i = index + 1;
 
                                                 row.col(|ui| {
