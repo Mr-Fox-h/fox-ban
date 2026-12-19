@@ -1,15 +1,17 @@
 use crate::windows::about::AboutWindow;
 use crate::windows::kanban::KanbanWindow;
 use crate::windows::note::NoteWindow;
-use crate::windows::project::ProjectWindow;
+use crate::windows::new_project::NewProjectWindow;
+use crate::windows::error::ErrorWindow;
 use eframe::egui;
 
 #[derive(Default)]
 pub struct FoxBan {
+    error: ErrorWindow,
     about: AboutWindow,
     note: NoteWindow,
     kanban: KanbanWindow,
-    project: ProjectWindow,
+    project: NewProjectWindow,
 }
 
 impl eframe::App for FoxBan {
@@ -21,10 +23,11 @@ impl eframe::App for FoxBan {
                         self.project.open();
                     }
 
+                    if ui.button("Open project").clicked() {}
+
                     ui.separator();
 
-                    if ui.button("Save").clicked() {}
-                    if ui.button("Save as").clicked() {}
+                    if ui.button("Save all").clicked() {}
 
                     ui.separator();
 
@@ -35,10 +38,20 @@ impl eframe::App for FoxBan {
 
                 ui.menu_button("Windows", |ui| {
                     if ui.button("Note").clicked() {
-                        self.note.open();
+                        if self.project.ready_to_use {
+                            self.note.open();
+                        } else {
+                            self.error.open();
+                            self.error.error_message(0);
+                        }
                     }
                     if ui.button("Kanban").clicked() {
-                        self.kanban.open();
+                        if self.project.ready_to_use {
+                            self.kanban.open();
+                        } else {
+                            self.error.open();
+                            self.error.error_message(1);
+                        }
                     }
                 });
 
@@ -58,10 +71,11 @@ impl eframe::App for FoxBan {
                     });
             });
 
+            self.error.show(ui);
+            self.project.show(ui);
             self.about.show(ui);
             self.note.show(ui);
             self.kanban.show(ui);
-            self.project.show(ui);
 
             ui.vertical_centered(|ui| {
                 let content_h = ui.text_style_height(&egui::TextStyle::Heading)

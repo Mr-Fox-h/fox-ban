@@ -17,11 +17,12 @@ const ITEMS: &[&str] = &[
 const BASE_DIR: &[&str] = &["Notes", "Kanban"];
 
 #[derive(Default)]
-pub struct ProjectWindow {
+pub struct NewProjectWindow {
     open: bool,
     project_name: String,
     selected: Option<usize>,
-    selected_path: std::path::PathBuf,
+    pub selected_path: std::path::PathBuf,
+    pub ready_to_use: bool,
     entries: Vec<DirEntry>,
     history: Vec<std::path::PathBuf>,
 }
@@ -33,7 +34,7 @@ struct Config {
     version: String
 }
 
-impl ProjectWindow {
+impl NewProjectWindow {
     pub fn open(&mut self) {
         self.open = true;
     }
@@ -81,7 +82,9 @@ impl ProjectWindow {
                     version: "0.1.0".to_string()
                 };
                 let json = serde_json::to_string_pretty(&config).expect("Error: cannot convert into json");
+
                 std::fs::write(config_path, json).expect("Error: cannot create config file");
+                self.ready_to_use = true;
             },
             Err(e) => {println!("Error: {}", e)}
         };

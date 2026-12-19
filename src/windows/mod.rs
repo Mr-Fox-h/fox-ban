@@ -1,4 +1,6 @@
 pub mod about;
 pub mod kanban;
 pub mod note;
-pub mod project;
+pub mod new_project;
+// pub mod open_project;
+pub mod error;
