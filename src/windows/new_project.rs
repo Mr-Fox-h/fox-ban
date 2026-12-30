@@ -1,3 +1,4 @@
+use crate::windows::error::ErrorWindow;
 use chrono::Local;
 use eframe::egui;
 use serde::Serialize;
@@ -20,15 +21,16 @@ const BASE_DIR: &[&str] = &["Notes", "Kanban"];
 pub struct NewProjectWindow {
     open: bool,
     project_name: String,
+    error: ErrorWindow,
     selected: Option<usize>,
-    pub selected_path: std::path::PathBuf,
+    selected_path: std::path::PathBuf,
     pub ready_to_use: bool,
     entries: Vec<DirEntry>,
     history: Vec<std::path::PathBuf>,
 }
 
 #[derive(Serialize)]
-struct Config {
+struct Setup {
     project_name: String,
     created_at: String,
     version: String,
@@ -73,22 +75,23 @@ impl NewProjectWindow {
             .join(&self.project_name)
             .to_string_lossy()
             .into_owned();
+
         match std::fs::create_dir(&full_path) {
             Ok(()) => {
                 let notes = full_path.clone() + "/" + BASE_DIR[0];
                 let kanban = full_path.clone() + "/" + BASE_DIR[1];
-                let config_path = full_path.clone() + "/config.json";
+                let project_path = full_path.clone() + "/project.json";
                 let _ = std::fs::create_dir(notes);
                 let _ = std::fs::create_dir(kanban);
-                let config = Config {
+                let setup = Setup {
                     project_name: self.project_name.to_string(),
                     created_at: Local::now().to_string(),
                     version: "0.1.0".to_string(),
                 };
                 let json =
-                    serde_json::to_string_pretty(&config).expect("Error: cannot convert into json");
+                    serde_json::to_string_pretty(&setup).expect("Error: cannot convert into json");
 
-                std::fs::write(config_path, json).expect("Error: cannot create config file");
+                std::fs::write(project_path, json).expect("Error: cannot create config file");
                 self.ready_to_use = true;
             }
             Err(e) => {
@@ -128,6 +131,10 @@ impl NewProjectWindow {
                 });
 
                 ui.add_space(5.0);
+
+                if String::is_empty(&self.project_name) {
+                    ui.label("Please enter a name for the project");
+                }
 
                 ui.horizontal_top(|ui| {
                     ui.group(|ui| {
@@ -241,9 +248,16 @@ impl NewProjectWindow {
                     ui.add_space(ui.available_width() - 65.0);
 
                     if ui.button("Confirm").clicked() {
-                        self.create_project_structure_directory();
-                        self.open = false;
+                        if String::is_empty(&self.project_name) {
+                            self.error.open();
+                            self.error.error_message(2);
+                        } else {
+                            self.create_project_structure_directory();
+                            self.open = false;
+                        }
                     }
+
+                    self.error.show(ui);
                 });
             });
         }

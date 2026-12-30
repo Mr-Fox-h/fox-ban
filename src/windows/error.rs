@@ -3,6 +3,7 @@ use eframe::egui;
 const ERROR_MESSAGE: &[&str] = &[
     "You cannot open \'note\' window.\nPlease open or create project first.",
     "You cannot open \'Kanban\' window.\nPlease open or create project first.",
+    "You cannot create \'project\'.\nPlease enter a name for the project.",
 ];
 
 #[derive(Default)]

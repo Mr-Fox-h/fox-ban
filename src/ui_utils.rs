@@ -3,6 +3,7 @@ use crate::windows::error::ErrorWindow;
 use crate::windows::kanban::KanbanWindow;
 use crate::windows::new_project::NewProjectWindow;
 use crate::windows::note::NoteWindow;
+use crate::windows::open_project::OpenProjectWindow;
 use eframe::egui;
 
 #[derive(Default)]
@@ -11,7 +12,8 @@ pub struct FoxBan {
     about: AboutWindow,
     note: NoteWindow,
     kanban: KanbanWindow,
-    project: NewProjectWindow,
+    new_project: NewProjectWindow,
+    open_project: OpenProjectWindow,
 }
 
 impl eframe::App for FoxBan {
@@ -20,10 +22,12 @@ impl eframe::App for FoxBan {
             egui::MenuBar::new().ui(ui, |ui| {
                 ui.menu_button("File", |ui| {
                     if ui.button("New project").clicked() {
-                        self.project.open();
+                        self.new_project.open();
                     }
 
-                    if ui.button("Open project").clicked() {}
+                    if ui.button("Open project").clicked() {
+                        self.open_project.open();
+                    }
 
                     ui.separator();
 
@@ -38,7 +42,7 @@ impl eframe::App for FoxBan {
 
                 ui.menu_button("Windows", |ui| {
                     if ui.button("Note").clicked() {
-                        if self.project.ready_to_use {
+                        if self.new_project.ready_to_use || self.open_project.ready_to_use {
                             self.note.open();
                         } else {
                             self.error.open();
@@ -46,7 +50,7 @@ impl eframe::App for FoxBan {
                         }
                     }
                     if ui.button("Kanban").clicked() {
-                        if self.project.ready_to_use {
+                        if self.new_project.ready_to_use || self.open_project.ready_to_use {
                             self.kanban.open();
                         } else {
                             self.error.open();
@@ -72,7 +76,8 @@ impl eframe::App for FoxBan {
             });
 
             self.error.show(ui);
-            self.project.show(ui);
+            self.new_project.show(ui);
+            self.open_project.show(ui);
             self.about.show(ui);
             self.note.show(ui);
             self.kanban.show(ui);
